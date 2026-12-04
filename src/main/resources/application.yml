@@ -1,0 +1,9 @@
+server:
+  port: 8082
+
+app:
+  name: Book Catalog
+  version: 1.0.0
+  description: Онлайн книгарня
+  author: Nekrasov Mykyta
+  environment: За замовчуванням

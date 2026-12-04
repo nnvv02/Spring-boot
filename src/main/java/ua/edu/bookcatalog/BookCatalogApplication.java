@@ -1,0 +1,15 @@
+package ua.edu.bookcatalog;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import ua.edu.bookcatalog.config.AppProperties;
+
+@SpringBootApplication
+@EnableConfigurationProperties(AppProperties.class)
+public class BookCatalogApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(BookCatalogApplication.class, args);
+    }
+}

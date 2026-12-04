@@ -1,0 +1,5 @@
+server:
+  port: 8080
+app:
+  environment: Робоче середовище
+  description: Робоча версія каталогу українських книг.

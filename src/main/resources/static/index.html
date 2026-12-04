@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Інформаційна сторінка застосунку Book Catalog">
+    <title>Book Catalog</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="/js/app.js?v=2" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/">Book Catalog</a>
+    <nav aria-label="Головна навігація">
+        <a aria-current="page" href="/">Про застосунок</a>
+        <a href="/books.html">Каталог книг</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <p class="eyebrow">Інформаційна сторінка застосунку</p>
+        <h1 id="app-name">Book Catalog</h1>
+        <p class="lead" id="app-description">
+            Каталог українських книг та коротка інформація про застосунок.
+        </p>
+        <a class="button" href="/books.html">Переглянути каталог</a>
+    </section>
+
+    <section class="panel" aria-labelledby="about-title">
+        <h2 id="about-title">Про застосунок</h2>
+        <p>
+            Book Catalog допомагає познайомитися з відомими творами української
+            літератури. Перейдіть до каталогу, щоб переглянути добірку книг.
+        </p>
+        <dl class="details">
+            <div><dt>Автор</dt><dd id="app-author">Завантаження…</dd></div>
+            <div><dt>Середовище</dt><dd id="app-environment">Завантаження…</dd></div>
+        </dl>
+        <p class="notice" id="info-error" role="status" hidden>
+            Не вдалося завантажити параметри застосунку. Перевірте, чи сервер запущено.
+        </p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>Spring Boot Book Catalog</p>
+</footer>
+</body>
+</html>

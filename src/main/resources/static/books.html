@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Добірка українських книг у Book Catalog">
+    <title>Book Catalog</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/">Book Catalog</a>
+    <nav aria-label="Головна навігація">
+        <a href="/">Про застосунок</a>
+        <a aria-current="page" href="/books.html">Каталог книг</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="page-heading">
+        <p class="eyebrow">Book Catalog</p>
+        <h1>Каталог українських книг</h1>
+        <p class="lead">Кілька відомих творів української літератури.</p>
+    </section>
+
+    <section id="book-list" class="book-grid" aria-live="polite">
+        <p id="books-loading">Завантаження каталогу…</p>
+    </section>
+    <p class="notice" id="books-error" role="status" hidden>
+        Не вдалося завантажити каталог. Перевірте, чи сервер запущено.
+    </p>
+    <a class="text-link" href="/">← На сторінку про застосунок</a>
+</main>
+
+<footer class="site-footer">
+    <p>Spring Boot Book Catalog</p>
+</footer>
+</body>
+</html>

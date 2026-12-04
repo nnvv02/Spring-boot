@@ -1,0 +1,207 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #202b3c;
+    background: #f5f7fb;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+}
+
+a {
+    color: #3156a4;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1rem max(1.25rem, calc((100% - 1040px) / 2));
+    background: #fff;
+    border-bottom: 1px solid #e4e9f1;
+}
+
+.brand {
+    color: #202b3c;
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+nav a {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+nav a[aria-current="page"] {
+    color: #202b3c;
+    text-decoration: underline;
+    text-underline-offset: 0.3rem;
+}
+
+.container {
+    width: min(100% - 2rem, 920px);
+    margin: 0 auto;
+}
+
+.hero,
+.page-heading {
+    padding: 4rem 0 2.5rem;
+}
+
+.hero h1,
+.page-heading h1 {
+    margin: 0.35rem 0 0.75rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.1;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #536b9c;
+    font-size: 0.8rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.lead {
+    max-width: 680px;
+    color: #566174;
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+.button {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #fff;
+    background: #3156a4;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.button:hover {
+    background: #244483;
+}
+
+.panel,
+.book-card {
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #e4e9f1;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 24px rgb(34 52 84 / 5%);
+}
+
+.panel h2,
+.book-card h2 {
+    margin-top: 0;
+}
+
+.panel p,
+.book-card p {
+    line-height: 1.65;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+}
+
+.details div {
+    padding: 0.9rem;
+    background: #f5f7fb;
+    border-radius: 0.5rem;
+}
+
+.details dt {
+    color: #566174;
+    font-size: 0.85rem;
+}
+
+.details dd {
+    margin: 0.3rem 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.book-card h2 {
+    margin-bottom: 0.4rem;
+}
+
+.book-author {
+    color: #536b9c;
+    font-weight: 650;
+}
+
+.book-year {
+    color: #566174;
+    font-size: 0.9rem;
+}
+
+.notice {
+    padding: 0.8rem 1rem;
+    color: #842029;
+    background: #f8d7da;
+    border-radius: 0.5rem;
+}
+
+.text-link {
+    display: inline-block;
+    margin: 0 0 3rem;
+    font-weight: 650;
+}
+
+.site-footer {
+    margin-top: 3rem;
+    padding: 1.25rem;
+    color: #566174;
+    background: #fff;
+    border-top: 1px solid #e4e9f1;
+    text-align: center;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+@media (max-width: 540px) {
+    .site-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .hero,
+    .page-heading {
+        padding-top: 2.5rem;
+    }
+}

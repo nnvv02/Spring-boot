@@ -4,11 +4,14 @@ import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -85,7 +88,9 @@ class BookCatalogApplicationTests {
                         .param("title", "Книга з форми")
                         .param("author", "Автор форми")
                         .param("year", "2024")
-                        .param("description", "Додано через Thymeleaf-форму."))
+                        .param("description", "Додано через Thymeleaf-форму.")
+                        .with(httpBasic("user", "user123"))
+                        .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", "/books"));
 
@@ -100,7 +105,9 @@ class BookCatalogApplicationTests {
                         .param("title", " ")
                         .param("author", "Автор")
                         .param("year", "0")
-                        .param("description", "Опис"))
+                        .param("description", "Опис")
+                        .with(httpBasic("user", "user123"))
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Вкажіть назву книги.")))
                 .andExpect(content().string(containsString(
@@ -131,6 +138,61 @@ class BookCatalogApplicationTests {
     }
 
     @Test
+    void allowsAnonymousReadsButRequiresAuthenticationForWrites() throws Exception {
+        mockMvc.perform(get("/api/books"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Книга",
+                                  "author": "Автор",
+                                  "year": 2025,
+                                  "description": "Опис"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/books")
+                        .with(httpBasic("user", "wrong-password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Книга",
+                                  "author": "Автор",
+                                  "year": 2025,
+                                  "description": "Опис"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(put("/api/books/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Книга",
+                                  "author": "Автор",
+                                  "year": 2025,
+                                  "description": "Опис"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void returnsCurrentUsernameAndRolesWithoutCredentials() throws Exception {
+        mockMvc.perform(get("/api/me"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/me").with(httpBasic("user", "user123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("user"))
+                .andExpect(jsonPath("$.roles[0]").value("USER"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
     void retrievesABookByIdAndReturnsNotFoundForUnknownIds() throws Exception {
         mockMvc.perform(get("/api/books/1"))
                 .andExpect(status().isOk())
@@ -150,7 +212,7 @@ class BookCatalogApplicationTests {
     }
 
     @Test
-    void createsReadsAndDeletesABook() throws Exception {
+    void createsReadsUpdatesAndDeletesABookAccordingToRoles() throws Exception {
         String requestBody = """
                 {
                   "title": "Тестова книга",
@@ -161,6 +223,7 @@ class BookCatalogApplicationTests {
                 """;
 
         MvcResult createResult = mockMvc.perform(post("/api/books")
+                        .with(httpBasic("user", "user123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -177,7 +240,30 @@ class BookCatalogApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.author").value("Тестовий автор"));
 
+        mockMvc.perform(put("/api/books/{id}", id)
+                        .with(httpBasic("user", "user123"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Оновлена книга",
+                                  "author": "Інший автор",
+                                  "year": 2026,
+                                  "description": "Оновлений опис."
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Оновлена книга"))
+                .andExpect(jsonPath("$.year").value(2026));
+
+        mockMvc.perform(delete("/api/books/{id}", id)
+                        .with(httpBasic("user", "user123")))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(delete("/api/books/{id}", id))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(delete("/api/books/{id}", id)
+                        .with(httpBasic("admin", "admin123")))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
 
@@ -188,6 +274,7 @@ class BookCatalogApplicationTests {
     @Test
     void rejectsBooksWithMissingRequiredFields() throws Exception {
         mockMvc.perform(post("/api/books")
+                        .with(httpBasic("user", "user123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {

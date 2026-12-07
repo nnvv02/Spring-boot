@@ -11,15 +11,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:book-catalog-tests;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 class BookCatalogApplicationTests {
 
@@ -28,6 +32,14 @@ class BookCatalogApplicationTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @BeforeEach
+    void advanceBookIdentitySequencePastSeedData() {
+        jdbcTemplate.execute("ALTER TABLE books ALTER COLUMN id RESTART WITH 100");
+    }
 
     @Test
     void servesTheApplicationInformationPage() throws Exception {
@@ -42,6 +54,57 @@ class BookCatalogApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("id=\"book-list\"")))
                 .andExpect(content().string(containsString("/js/app.js")));
+    }
+
+    @Test
+    void rendersTheServerSideCatalogAndChangesLocale() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+
+        mockMvc.perform(get("/books").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Каталог книг")))
+                .andExpect(content().string(containsString("Кобзар")));
+
+        mockMvc.perform(get("/books").param("lang", "en").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Book Catalog")))
+                .andExpect(content().string(containsString("Add a book")));
+
+        mockMvc.perform(get("/books/add").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Book title")))
+                .andExpect(content().string(containsString("placeholder=\"Add a title\"")))
+                .andExpect(content().string(containsString("placeholder=\"Add an author\"")))
+                .andExpect(content().string(containsString("Save")));
+    }
+
+    @Test
+    @Transactional
+    void addsBooksThroughTheServerRenderedForm() throws Exception {
+        mockMvc.perform(post("/books")
+                        .param("title", "Книга з форми")
+                        .param("author", "Автор форми")
+                        .param("year", "2024")
+                        .param("description", "Додано через Thymeleaf-форму."))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(header().string("Location", "/books"));
+
+        mockMvc.perform(get("/books"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Книга з форми")));
+    }
+
+    @Test
+    void showsLocalizedValidationErrorsForInvalidFormData() throws Exception {
+        mockMvc.perform(post("/books")
+                        .param("title", " ")
+                        .param("author", "Автор")
+                        .param("year", "0")
+                        .param("description", "Опис"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Вкажіть назву книги.")))
+                .andExpect(content().string(containsString(
+                        "Рік видання має бути додатним числом.")));
     }
 
     @Test

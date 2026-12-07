@@ -1,6 +1,26 @@
 server:
   port: 8082
 
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/book-catalog;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+
 app:
   name: Book Catalog
   version: 1.0.0

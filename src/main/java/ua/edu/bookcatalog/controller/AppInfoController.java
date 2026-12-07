@@ -3,6 +3,7 @@ package ua.edu.bookcatalog.controller;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ua.edu.bookcatalog.config.AppProperties;
@@ -37,6 +38,17 @@ public class AppInfoController {
         );
     }
 
+    @GetMapping(value = "/api/me", produces = "application/json;charset=UTF-8")
+    public CurrentUserResponse getCurrentUser(Authentication authentication) {
+        List<String> roles = authentication.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .map(authority -> authority.startsWith("ROLE_")
+                        ? authority.substring("ROLE_".length())
+                        : authority)
+                .toList();
+        return new CurrentUserResponse(authentication.getName(), roles);
+    }
+
     private List<String> activeProfiles() {
         String[] profiles = environment.getActiveProfiles();
         return profiles.length == 0 ? List.of("default") : List.of(profiles);
@@ -51,5 +63,8 @@ public class AppInfoController {
             int serverPort,
             List<String> activeProfiles
     ) {
+    }
+
+    public record CurrentUserResponse(String username, List<String> roles) {
     }
 }

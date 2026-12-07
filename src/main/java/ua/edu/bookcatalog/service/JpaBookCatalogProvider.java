@@ -38,6 +38,18 @@ public class JpaBookCatalogProvider implements BookCatalogProvider {
     }
 
     @Override
+    public Optional<Book> update(long id, NewBookRequest request) {
+        return bookRepository.findById(id)
+                .map(book -> {
+                    book.setTitle(request.title());
+                    book.setAuthor(request.author());
+                    book.setYear(request.year());
+                    book.setDescription(request.description());
+                    return bookRepository.save(book);
+                });
+    }
+
+    @Override
     public boolean deleteById(long id) {
         if (!bookRepository.existsById(id)) {
             return false;

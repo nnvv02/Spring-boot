@@ -31,6 +31,14 @@ public class BookCatalogService {
     }
 
     public Book add(NewBookRequest request) {
+        return bookCatalogProvider.add(normalize(request));
+    }
+
+    public Optional<Book> update(long id, NewBookRequest request) {
+        return bookCatalogProvider.update(id, normalize(request));
+    }
+
+    private NewBookRequest normalize(NewBookRequest request) {
         if (request == null
                 || request.title() == null || request.title().isBlank()
                 || request.author() == null || request.author().isBlank()
@@ -46,7 +54,7 @@ public class BookCatalogService {
                 request.year(),
                 request.description().trim()
         );
-        return bookCatalogProvider.add(normalizedRequest);
+        return normalizedRequest;
     }
 
     public boolean deleteById(long id) {

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{page.title}">Каталог книг</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=3)}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}">Book Catalog</a>
+    <nav th:attr="aria-label=#{navigation.label}">
+        <a th:href="@{/books(lang='uk')}" th:text="#{language.uk}">Українська</a>
+        <a th:href="@{/books(lang='en')}" th:text="#{language.en}">English</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="page-heading">
+        <p class="eyebrow">Book Catalog</p>
+        <h1 th:text="#{page.title}">Каталог книг</h1>
+        <p class="lead" th:text="#{page.subtitle}">Перелік книг у каталозі.</p>
+        <a class="button" th:href="@{/books/add}" th:text="#{items.add}">Додати книгу</a>
+    </section>
+
+    <section class="book-grid" aria-live="polite">
+        <p th:if="${#lists.isEmpty(books)}" th:text="#{items.empty}">
+            Книг поки немає.
+        </p>
+        <article class="book-card" th:each="book : ${books}">
+            <h2 th:text="${book.title}">Назва книги</h2>
+            <p class="book-author" th:text="${book.author}">Автор</p>
+            <p class="book-year">
+                <span th:text="#{book.year}">Рік видання</span>:
+                <span th:text="${book.year}">2025</span>
+            </p>
+            <p th:text="${book.description}">Опис книги</p>
+        </article>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p>Spring Boot Book Catalog</p>
+</footer>
+</body>
+</html>

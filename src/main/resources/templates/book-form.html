@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{items.add}">Додати книгу</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css(v=3)}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/books}" th:text="#{page.title}">Каталог книг</a>
+    <nav th:attr="aria-label=#{navigation.label}">
+        <a th:href="@{/books/add(lang='uk')}" th:text="#{language.uk}">Українська</a>
+        <a th:href="@{/books/add(lang='en')}" th:text="#{language.en}">English</a>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="page-heading">
+        <p class="eyebrow">Book Catalog</p>
+        <h1 th:text="#{items.add}">Додати книгу</h1>
+    </section>
+
+    <form class="panel book-form" th:action="@{/books}" th:object="${book}" method="post">
+        <label for="title" th:text="#{book.title}">Назва</label>
+        <input id="title" type="text" th:field="*{title}"
+               th:placeholder="#{book.title.placeholder}" required maxlength="255">
+        <p class="field-error" th:if="${#fields.hasErrors('title')}"
+           th:errors="*{title}">Помилка назви</p>
+
+        <label for="author" th:text="#{book.author}">Автор</label>
+        <input id="author" type="text" th:field="*{author}"
+               th:placeholder="#{book.author.placeholder}" required maxlength="255">
+        <p class="field-error" th:if="${#fields.hasErrors('author')}"
+           th:errors="*{author}">Помилка автора</p>
+
+        <label for="year" th:text="#{book.year}">Рік видання</label>
+        <input id="year" type="number" th:field="*{year}" min="1" required>
+        <p class="field-error" th:if="${#fields.hasErrors('year')}"
+           th:errors="*{year}">Помилка року</p>
+
+        <label for="description" th:text="#{book.description}">Опис</label>
+        <textarea id="description" th:field="*{description}" required maxlength="2000"
+                  rows="5"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('description')}"
+           th:errors="*{description}">Помилка опису</p>
+
+        <button class="button" type="submit" th:text="#{button.save}">Зберегти</button>
+        <a class="text-link" th:href="@{/books}" th:text="#{button.cancel}">Скасувати</a>
+    </form>
+</main>
+
+<footer class="site-footer">
+    <p>Spring Boot Book Catalog</p>
+</footer>
+</body>
+</html>
